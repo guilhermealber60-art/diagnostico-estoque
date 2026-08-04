@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  FORMULÁRIO DE DIAGNÓSTICO DE ESTOQUE  ·  Inventário.Log
+  As respostas do cliente chegam no e-mail: solucoesdigitais.log@proton.me
+  (via Web3Forms).
+
+  PARA COLOCAR NO AR (1 passo que só você pode fazer):
+  1) Vá em https://web3forms.com e crie uma chave gratuita usando o
+     e-mail solucoesdigitais.log@proton.me (a chave chega nesse e-mail).
+  2) Cole a chave abaixo em ACCESS_KEY.
+
+  Depois é só hospedar este arquivo (ex.: GitHub Pages) e divulgar o link.
+  Grátis até 250 respostas/mês. O e-mail é o seu arquivo: o plano gratuito
+  guarda histórico por 30 dias, então não dependa do painel deles.
+  DICA: faça um envio de teste e confira se caiu (inclusive no spam).
+  ============================================================
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnóstico de Estoque · Inventário.Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161C; --graphite:#181B22; --paper:#F3F4F7; --white:#fff;
+    --amber:#F2A900; --amber-soft:#FCF3D6; --slate:#3B4A63;
+    --muted:#6A7280; --line:#E1E4EA; --line2:#CED3DB;
+    --sans:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.5;padding:28px 16px 64px}
+  .wrap{max-width:720px;margin:0 auto}
+
+  /* header */
+  .head{background:var(--graphite);color:#fff;border-radius:16px 16px 0 0;padding:30px 30px 34px;position:relative;overflow:hidden;
+    background-image:radial-gradient(rgba(255,255,255,.05) 1.1px,transparent 1.1px);background-size:24px 24px;background-position:-6px -6px}
+  .head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--amber)}
+  .wm{font-weight:700;font-size:21px;letter-spacing:-.01em}
+  .wm .dot{color:var(--amber);font-family:var(--mono);font-weight:600}
+  .head h1{font-weight:700;font-size:27px;letter-spacing:-.01em;margin:16px 0 8px;line-height:1.12}
+  .head p{font-weight:300;font-size:15.5px;color:#D7DBE3;max-width:46ch}
+
+  /* card */
+  .card{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 16px 16px;padding:8px 30px 30px}
+
+  /* segment toggle */
+  .seg{display:flex;gap:10px;margin:24px 0 6px}
+  .seg label{flex:1;cursor:pointer}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg .box{border:1.5px solid var(--line2);border-radius:11px;padding:14px 14px;text-align:center;transition:.15s}
+  .seg .box .t{font-weight:600;font-size:15px}
+  .seg .box .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .seg input:checked + .box{border-color:var(--amber);background:var(--amber-soft)}
+  .seg input:focus-visible + .box{outline:2px solid var(--slate);outline-offset:2px}
+
+  /* blocks */
+  .block{margin-top:30px}
+  .block > h2{font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);
+    padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:18px}
+  .q{margin-bottom:18px}
+  .q > label,.q > .lab{display:block;font-weight:500;font-size:15px;margin-bottom:8px}
+  .req{color:var(--amber)}
+  input[type=text],input[type=email],input[type=tel],textarea,select{
+    width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);
+    border:1.5px solid var(--line2);border-radius:9px;padding:11px 13px;background:#fff;transition:.15s}
+  textarea{min-height:78px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-soft)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+
+  /* choice chips */
+  .opts{display:flex;flex-wrap:wrap;gap:9px}
+  .opt{position:relative}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt span{display:inline-block;border:1.5px solid var(--line2);border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer;transition:.12s;user-select:none}
+  .opt input:checked + span{border-color:var(--amber);background:var(--amber-soft);font-weight:500}
+  .opt input:focus-visible + span{outline:2px solid var(--slate);outline-offset:2px}
+
+  /* consolidated-only */
+  .seg-b{display:none}
+  body.is-b .seg-b{display:block}
+
+  /* submit */
+  .actions{margin-top:32px}
+  .btn{width:100%;background:var(--amber);color:#231A00;font-family:var(--sans);font-weight:700;font-size:16px;
+    border:none;border-radius:10px;padding:15px;cursor:pointer;transition:.15s}
+  .btn:hover{filter:brightness(.96)}
+  .btn:disabled{opacity:.6;cursor:default}
+  .foot{margin-top:16px;font-size:12.5px;color:var(--muted);text-align:center}
+  .foot a{color:var(--slate)}
+
+  /* status panels */
+  .panel{display:none;text-align:center;padding:40px 20px}
+  .panel h3{font-size:22px;font-weight:700;margin-bottom:8px}
+  .panel p{color:var(--muted);font-size:15px;max-width:42ch;margin:0 auto}
+  .ok .mk{width:56px;height:56px;border-radius:50%;background:var(--amber-soft);border:2px solid var(--amber);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:28px;color:#7A5600;font-weight:700}
+  .err .mk{width:56px;height:56px;border-radius:50%;background:#FDECEC;border:2px solid #E06B6B;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:28px;color:#B23B3B}
+  .err a.mail{display:inline-block;margin-top:16px;color:var(--slate);font-weight:600}
+
+  .credit{text-align:center;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--muted);margin-top:22px;text-transform:uppercase}
+  @media(max-width:560px){
+    .head,.card{padding-left:20px;padding-right:20px}
+    .seg{flex-direction:column}
+    .head h1{font-size:23px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="wm">Inventário<span class="dot">.Log</span></div>
+    <h1>Diagnóstico de estoque</h1>
+    <p>Conte como funciona a sua operação hoje. Em poucos minutos preparamos uma proposta sob medida. Não existe resposta certa ou errada.</p>
+  </div>
+
+  <div class="card">
+    <form id="form" novalidate>
+
+      <!-- honeypot anti-spam -->
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+      <!-- SEGMENT -->
+      <div class="seg" role="radiogroup" aria-label="Tipo de negócio">
+        <label>
+          <input type="radio" name="Segmento" value="Pequeno negócio" checked>
+          <div class="box"><div class="t">Pequeno negócio</div><div class="s">uma loja, equipe enxuta</div></div>
+        </label>
+        <label>
+          <input type="radio" name="Segmento" value="Empresa consolidada">
+          <div class="box"><div class="t">Empresa consolidada</div><div class="s">várias unidades, sistemas em uso</div></div>
+        </label>
+      </div>
+      <p class="hint" style="margin-bottom:6px">Na dúvida, escolha “Pequeno negócio”.</p>
+
+      <!-- CONTATO -->
+      <div class="block">
+        <h2>Contato</h2>
+        <div class="q"><label>Seu nome <span class="req">*</span></label><input type="text" name="Nome" required></div>
+        <div class="q"><label>Nome do negócio <span class="req">*</span></label><input type="text" name="Nome do negócio" required></div>
+        <div class="q"><label>E-mail <span class="req">*</span></label><input type="email" name="E-mail" required></div>
+        <div class="q"><label>WhatsApp <span class="req">*</span></label><input type="tel" name="WhatsApp" required placeholder="(00) 00000-0000"></div>
+      </div>
+
+      <!-- NEGÓCIO -->
+      <div class="block">
+        <h2>Sobre o negócio</h2>
+        <div class="q"><label>Ramo ou tipo de produto</label><input type="text" name="Ramo / produto" placeholder="ex.: acessórios de cabelo"></div>
+        <div class="q"><span class="lab">Tempo de operação</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Tempo de operação" value="menos de 1 ano"><span>menos de 1 ano</span></label>
+            <label class="opt"><input type="radio" name="Tempo de operação" value="1 a 3 anos"><span>1 a 3 anos</span></label>
+            <label class="opt"><input type="radio" name="Tempo de operação" value="mais de 3 anos"><span>mais de 3 anos</span></label>
+          </div>
+        </div>
+        <div class="q"><span class="lab">Pontos de venda / lojas</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Pontos de venda" value="1"><span>1</span></label>
+            <label class="opt"><input type="radio" name="Pontos de venda" value="2"><span>2</span></label>
+            <label class="opt"><input type="radio" name="Pontos de venda" value="3 ou mais"><span>3 ou mais</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTROLE ATUAL -->
+      <div class="block">
+        <h2>Como controla o estoque hoje</h2>
+        <div class="q"><span class="lab">Forma atual</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Controle atual" value="não controlo"><span>não controlo</span></label>
+            <label class="opt"><input type="radio" name="Controle atual" value="caderno / papel"><span>caderno / papel</span></label>
+            <label class="opt"><input type="radio" name="Controle atual" value="planilha"><span>planilha</span></label>
+            <label class="opt"><input type="radio" name="Controle atual" value="sistema ou app"><span>sistema ou app</span></label>
+            <label class="opt"><input type="radio" name="Controle atual" value="outro"><span>outro</span></label>
+          </div>
+        </div>
+        <div class="q"><label>Se usa sistema ou planilha, qual?</label><input type="text" name="Qual sistema/planilha"></div>
+        <div class="q"><span class="lab">Frequência de contagem / inventário</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Frequência de contagem" value="nunca"><span>nunca</span></label>
+            <label class="opt"><input type="radio" name="Frequência de contagem" value="quando dá"><span>quando dá</span></label>
+            <label class="opt"><input type="radio" name="Frequência de contagem" value="mensal"><span>mensal</span></label>
+            <label class="opt"><input type="radio" name="Frequência de contagem" value="semanal"><span>semanal</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUTOS -->
+      <div class="block">
+        <h2>Seus produtos</h2>
+        <div class="q"><span class="lab">Quantos produtos diferentes, aproximadamente</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Qtd de produtos" value="até 100"><span>até 100</span></label>
+            <label class="opt"><input type="radio" name="Qtd de produtos" value="100 a 500"><span>100 a 500</span></label>
+            <label class="opt"><input type="radio" name="Qtd de produtos" value="500 a 2.000"><span>500 a 2.000</span></label>
+            <label class="opt"><input type="radio" name="Qtd de produtos" value="mais de 2.000"><span>mais de 2.000</span></label>
+          </div>
+        </div>
+        <div class="q"><span class="lab">Variações (cor, tamanho, modelo)</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Variações" value="não tem"><span>não tem</span></label>
+            <label class="opt"><input type="radio" name="Variações" value="poucas"><span>poucas</span></label>
+            <label class="opt"><input type="radio" name="Variações" value="muitas por produto"><span>muitas por produto</span></label>
+          </div>
+        </div>
+        <div class="q"><span class="lab">Trabalha com validade ou lote?</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Validade / lote" value="sim"><span>sim</span></label>
+            <label class="opt"><input type="radio" name="Validade / lote" value="não"><span>não</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- DORES -->
+      <div class="block">
+        <h2>Onde dói mais (marque quantas quiser)</h2>
+        <div class="q">
+          <div class="opts" style="flex-direction:column;align-items:stretch">
+            <label class="opt"><input type="checkbox" name="Dores" value="perco venda por falta de produto"><span>perco venda por faltar produto</span></label>
+            <label class="opt"><input type="checkbox" name="Dores" value="dinheiro parado em produto que não vende"><span>dinheiro parado em produto que não vende</span></label>
+            <label class="opt"><input type="checkbox" name="Dores" value="não sei o que tenho em estoque"><span>não sei o que tenho em estoque</span></label>
+            <label class="opt"><input type="checkbox" name="Dores" value="contagem toma tempo demais"><span>a contagem toma tempo demais</span></label>
+            <label class="opt"><input type="checkbox" name="Dores" value="divergência entre sistema e prateleira"><span>divergência entre sistema e prateleira</span></label>
+            <label class="opt"><input type="checkbox" name="Dores" value="compro no achismo"><span>compro no achismo</span></label>
+          </div>
+        </div>
+        <div class="q"><label>Qual é a mais urgente de resolver?</label><input type="text" name="Dor mais urgente"></div>
+      </div>
+
+      <!-- EXPECTATIVA -->
+      <div class="block">
+        <h2>O que você espera</h2>
+        <div class="q"><label>Como seria o sucesso daqui a 3 meses?</label><textarea name="Sucesso em 3 meses"></textarea></div>
+        <div class="q"><span class="lab">Você prefere</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Preferência de uso" value="celular"><span>contar pelo celular</span></label>
+            <label class="opt"><input type="radio" name="Preferência de uso" value="relatórios no PC"><span>relatórios no computador</span></label>
+            <label class="opt"><input type="radio" name="Preferência de uso" value="os dois"><span>os dois</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======= BLOCOS EMPRESA CONSOLIDADA ======= -->
+      <div class="block seg-b">
+        <h2>Informações da empresa</h2>
+        <div class="q"><label>Número de unidades (lojas, CDs, depósitos)</label><input type="text" name="Nº de unidades"></div>
+        <div class="q"><label>Colaboradores que operam estoque</label><input type="text" name="Equipe de estoque"></div>
+        <div class="q"><label>Sistemas em uso hoje (ERP, PDV, e-commerce)</label><input type="text" name="Sistemas em uso" placeholder="ex.: Bling, Tiny, Totvs, SAP, VTEX"></div>
+        <div class="q"><label>Número aproximado de SKUs ativos</label><input type="text" name="Nº de SKUs"></div>
+      </div>
+
+      <div class="block seg-b">
+        <h2>Integração e dados</h2>
+        <div class="q"><label>Precisa integrar com quais sistemas?</label><input type="text" name="Integrações necessárias"></div>
+        <div class="q"><span class="lab">Esses sistemas têm API disponível?</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Tem API" value="sim"><span>sim</span></label>
+            <label class="opt"><input type="radio" name="Tem API" value="não"><span>não</span></label>
+            <label class="opt"><input type="radio" name="Tem API" value="não sei"><span>não sei</span></label>
+          </div>
+        </div>
+        <div class="q"><label>Dados a migrar (produtos, saldos, histórico) e de onde saem</label><input type="text" name="Migração de dados"></div>
+        <div class="q"><span class="lab">Requisitos de LGPD ou acesso por perfil?</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="LGPD / acesso por perfil" value="sim"><span>sim</span></label>
+            <label class="opt"><input type="radio" name="LGPD / acesso por perfil" value="não"><span>não</span></label>
+          </div>
+        </div>
+        <div class="q"><span class="lab">Nível de suporte esperado</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Suporte esperado" value="básico"><span>básico</span></label>
+            <label class="opt"><input type="radio" name="Suporte esperado" value="horário comercial"><span>horário comercial</span></label>
+            <label class="opt"><input type="radio" name="Suporte esperado" value="SLA definido"><span>SLA definido</span></label>
+          </div>
+        </div>
+        <div class="q"><label>Decisores e processo de aprovação</label><input type="text" name="Decisores / aprovação"></div>
+      </div>
+
+      <!-- PRAZO / ORÇAMENTO -->
+      <div class="block">
+        <h2>Prazo e investimento</h2>
+        <div class="q"><span class="lab">Quando gostaria de começar?</span>
+          <div class="opts">
+            <label class="opt"><input type="radio" name="Prazo de início" value="imediato"><span>imediato</span></label>
+            <label class="opt"><input type="radio" name="Prazo de início" value="próximas semanas"><span>nas próximas semanas</span></label>
+            <label class="opt"><input type="radio" name="Prazo de início" value="ainda avaliando"><span>ainda avaliando</span></label>
+          </div>
+        </div>
+        <div class="q"><label>Já tem uma faixa de investimento em mente? (opcional)</label><input type="text" name="Faixa de investimento"></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn" id="btn">Enviar diagnóstico</button>
+        <p class="foot">Ao enviar, seus dados vão direto para a nossa equipe. Sem cadastro, sem senha.</p>
+      </div>
+    </form>
+
+    <!-- SUCCESS -->
+    <div class="panel ok" id="ok">
+      <div class="mk">&#10003;</div>
+      <h3>Recebido, obrigado!</h3>
+      <p>Suas respostas chegaram até nós. Em breve retornamos com uma proposta sob medida pela sua operação.</p>
+    </div>
+
+    <!-- ERROR -->
+    <div class="panel err" id="err">
+      <div class="mk">!</div>
+      <h3>Não consegui enviar agora</h3>
+      <p>Algo falhou no envio. Tente de novo em instantes ou fale direto com a gente.</p>
+      <a class="mail" id="mailfallback" href="#">Enviar por e-mail</a>
+    </div>
+
+    <p class="credit">Inventário.Log · Guilherme Proença</p>
+  </div>
+</div>
+
+<script>
+  // >>> EDITE AQUI <<<
+  const ACCESS_KEY = "COLE_SUA_CHAVE_WEB3FORMS_AQUI";  // chave gratuita de web3forms.com
+  const SEU_EMAIL  = "solucoesdigitais.log@proton.me"; // usado só no botão de reserva (e-mail que já falha)
+
+  const form = document.getElementById('form');
+  const btn  = document.getElementById('btn');
+  const okP  = document.getElementById('ok');
+  const errP = document.getElementById('err');
+
+  // toggle segmento -> mostra blocos da empresa
+  form.querySelectorAll('input[name="Segmento"]').forEach(function(r){
+    r.addEventListener('change', function(){
+      document.body.classList.toggle('is-b', this.value === 'Empresa consolidada' && this.checked);
+    });
+  });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+
+    // monta payload legível a partir dos campos
+    const fd = new FormData(form);
+    const data = {};
+    for(const [k,v] of fd.entries()){
+      if(v === "" || v === null) continue;
+      data[k] = data[k] ? (data[k] + ", " + v) : v;
+    }
+    if(data.botcheck){ return; } // honeypot
+
+    data.access_key = ACCESS_KEY;
+    data.from_name  = "Formulário Inventário.Log";
+    data.subject    = "Novo diagnóstico de estoque · " + (data["Nome do negócio"] || "cliente");
+
+    btn.disabled = true; btn.textContent = "Enviando...";
+    try{
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method:"POST",
+        headers:{ "Content-Type":"application/json", "Accept":"application/json" },
+        body: JSON.stringify(data)
+      });
+      const out = await res.json();
+      if(out.success){
+        form.style.display = "none";
+        okP.style.display  = "block";
+        window.scrollTo({ top:0, behavior:"smooth" });
+      }else{ throw new Error(out.message || "falha"); }
+    }catch(err){
+      const body = encodeURIComponent(Object.entries(data)
+        .filter(([k])=>!["access_key","from_name","subject","botcheck"].includes(k))
+        .map(([k,v])=>k+": "+v).join("\n"));
+      document.getElementById('mailfallback').href =
+        "mailto:"+SEU_EMAIL+"?subject="+encodeURIComponent(data.subject)+"&body="+body;
+      form.style.display = "none";
+      errP.style.display = "block";
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+  });
+</script>
+</body>
+</html>
